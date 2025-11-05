@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Relatório de Vendas de Carros — Tabela Expandida</title>
+
+<!-- ===== CSS detalhado e bem formatado ===== -->
+<style>
+    :root{
+        --bg: #f4f7fb;
+        --card: #ffffff;
+        --muted: #6b7280;
+        --primary: #2563eb;
+        --accent: #06b6d4;
+        --success: #10b981;
+        --danger: #ef4444;
+        --border: #e6e9ef;
+        --shadow: 0 6px 20px rgba(15,23,42,0.08);
+        --radius-lg: 12px;
+        --radius-md: 8px;
+        --radius-sm: 6px;
+        font-family: "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    /* Layout */
+    html,body{
+        height:100%;
+        margin:0;
+        background: linear-gradient(180deg, var(--bg), #eef3fb 120%);
+        color:#111827;
+        -webkit-font-smoothing:antialiased;
+        -moz-osx-font-smoothing:grayscale;
+    }
+
+    .container{
+        max-width:1300px;
+        margin:28px auto;
+        padding:22px;
+    }
+
+    header{
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:16px;
+        margin-bottom:18px;
+    }
+
+    .brand{
+        display:flex;
+        gap:12px;
+        align-items:center;
+    }
+
+    .logo{
+        width:56px;
+        height:56px;
+        border-radius:12px;
+        background:linear-gradient(135deg,var(--primary),var(--accent));
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        color:white;
+        font-weight:700;
+        box-shadow: var(--shadow);
+    }
+
+    h1{ font-size:20px; margin:0; letter-spacing:0.2px; }
+    p.lead{ margin:0; color:var(--muted); font-size:14px; }
+
+    /* Card / painel principal */
+    .card{
+        background:var(--card);
+        border-radius:var(--radius-lg);
+        padding:18px;
+        box-shadow: var(--shadow);
+        border:1px solid var(--border);
+    }
+
+    /* Control bar */
+    .controls{
+        display:flex;
+        gap:10px;
+        align-items:center;
+        margin-bottom:14px;
+        flex-wrap:wrap;
+    }
+
+    .search{
+        flex:1;
+        min-width:220px;
+        display:flex;
+        gap:8px;
+    }
+
+    .search input{
+        flex:1;
+        padding:10px 12px;
+        border-radius:8px;
+        border:1px solid var(--border);
+        outline:none;
+        font-size:14px;
+    }
+
+    .btn{
+        padding:9px 14px;
+        border-radius:8px;
+        border:none;
+        cursor:pointer;
+        font-weight:600;
+        font-size:14px;
+    }
+
+    .btn-primary{ background:var(--primary); color:white; }
+    .btn-outline{ background:transparent; border:1px solid var(--border); color:var(--muted); }
+
+    /* Table principal maior */
+    .table-wrap{
+        overflow:auto;
+        margin-top:6px;
+    }
+
+    table.tabela-principal{
+        width:100%;
+        border-collapse:collapse;
+        min-width:1150px; /* força scroll horizontal em telas pequenas */
+    }
+
+    table.tabela-principal thead th{
+        position:sticky;
+        top:0;
+        background:linear-gradient(180deg,#2b3dff,#3b82f6);
+        color:white;
+        font-weight:700;
+        padding:12px 14px;
+        text-align:left;
+        font-size:13px;
+        letter-spacing:0.2px;
+        border-bottom: 3px solid rgba(255,255,255,0.06);
+    }
+
+    table.tabela-principal tbody td{
+        padding:12px 14px;
+        border-bottom:1px solid var(--border);
+        vertical-align:middle;
+        font-size:14px;
+    }
+
+    table.tabela-principal tbody tr:hover{
+        background:linear-gradient(90deg,rgba(34,197,94,0.02), rgba(59,130,246,0.02));
+    }
+
+    .badge{
+        display:inline-block;
+        padding:6px 10px;
+        border-radius:999px;
+        font-size:12px;
+        font-weight:700;
+        color:white;
+    }
+
+    .badge-luxo{ background:#7c3aed; }
+    .badge-casual{ background:#0ea5a4; }
+    .badge-suv{ background:#ef4444; }
+    .badge-pop{ background:#f59e0b; }
+
+    /* Colunas de valores */
+    .valor{ font-weight:800; font-size:15px; color:#0f172a; }
+    .muted{ color:var(--muted); font-size:13px; }
+
+    /* Botões dentro da tabela */
+    .table-actions{ display:flex; gap:8px; align-items:center; justify-content:flex-end; }
+    .btn-sm{ padding:7px 10px; font-size:13px; border-radius:8px; }
+
+    .btn-view{ background:#111827; color:white; }
+    .btn-link{ background:#ffffff; border:1px solid var(--border); color:var(--primary); }
+
+    /* Modal detalhes */
+    .modal{
+        display:none;
+        position:fixed;
+        inset:0;
+        background:rgba(17,24,39,0.45);
+        align-items:center;
+        justify-content:center;
+        z-index:60;
+        padding:18px;
+    }
+    .modal .panel{
+        width:100%;
+        max-width:780px;
+        border-radius:12px;
+        background:var(--card);
+        padding:18px;
+        box-shadow: 0 12px 40px rgba(2,6,23,0.35);
+    }
+    .modal-header{ display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:8px; }
+    .close-x{ background:transparent; border:none; font-size:18px; cursor:pointer; color:var(--muted); }
+
+    /* Responsividade */
+    @media (max-width:880px){
+        .brand h1{ font-size:18px; }
+        .container{ padding:12px; }
+        .table-wrap{ overflow:auto; }
+    }
+
+</style>
+</head>
+<body>
+    <div class="container">
+
+        <header>
+            <div class="brand">
+                <div class="logo">RV</div>
+                <div>
+                    <h1>Relatório de Vendas — Tabela Expandida</h1>
+                    <p class="lead">Tabela principal ampliada, com mais modelos e características detalhadas.</p>
+                </div>
+            </div>
+
+            <div style="text-align:right;">
+                <div style="font-size:13px; color:var(--muted);">Gerado em: <strong id="geradoEm"></strong></div>
+                <div style="margin-top:8px;">
+                    <button class="btn btn-primary" onclick="downloadHTML()">Baixar HTML</button>
+                    <button class="btn btn-outline" onclick="window.print()">Imprimir</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="card">
+            <div class="controls">
+                <div class="search">
+                    <input id="filtro" placeholder="Pesquisar por modelo, categoria, característica..." oninput="filtrarTabela()" />
+                    <button class="btn btn-outline" onclick="resetFiltro()">Limpar</button>
+                </div>
+
+                <div style="display:flex; gap:8px;">
+                    <button class="btn btn-primary" onclick="ordenarPor('Quantidade Vendida')">Ordenar por Qtd</button>
+                    <button class="btn btn-outline" onclick="ordenarPorValor()">Ordenar por Valor Total</button>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table class="tabela-principal" id="tabela">
+                    <thead>
+                        <tr>
+                            <th>Modelo</th>
+                            <th>Categoria</th>
+                            <th>Qtd</th>
+                            <th>Preço Unitário</th>
+                            <th>Valor Total</th>
+                            <th>Características (Resumo)</th>
+                            <th>Imagem / Link</th>
+                            <th style="text-align:right">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="corpoTabela">
+                        <!-- Linhas geradas estaticamente (pode também ser gerado por backend) -->
+                        <tr data-modelo="Civic" data-cat="Luxo" data-val="135000" data-qtd="45">
+                            <td><strong>Civic</strong></td>
+                            <td><span class="badge badge-luxo">Luxo</span></td>
+                            <td>45</td>
+                            <td>R$ 135.000,00</td>
+                            <td class="valor">R$ 6.075.000,00</td>
+                            <td class="muted">Sedan • motor 2.0 • Conforto premium • Pacote tecnológico</td>
+                            <td>
+                                <button class="btn btn-sm btn-link" onclick="abrirLink('https://www.google.com/search?q=Civic')">Abrir página</button>
+                            </td>
+                            <td class="table-actions">
+                                <button class="btn btn-sm btn-view" onclick="mostrarDetalhes(event, {
+                                    modelo:'Civic',
+                                    categoria:'Luxo',
+                                    qtd:45,
+                                    preco:'R$ 135.000,00',
+                                    total:'R$ 6.075.000,00',
+                                    caracteristicas:['Sedan 4 portas','Motor 2.0 Turbo','Faróis LED','Sensor de estacionamento','Controle de cruzeiro adaptativo']
+                                })">Detalhes</button>
+                            </td>
+                        </tr>
+
+                        <tr data-modelo="Corolla" data-cat="Luxo" data-val="140000" data-qtd="60">
+                            <td><strong>Corolla</strong></td>
+                            <td><span class="badge badge-luxo">Luxo</span></td>
+                            <td>60</td>
+                            <td>R$ 140.000,00</td>
+                            <td class="valor">R$ 8.400.000,00</td>
+                            <td class="muted">Sedan • motor 2.0 • Confiável • Econômico em consumo</td>
+                            <td>
+                                <button class="btn btn-sm btn-link" onclick="abrirLink('https://www.google.com/search?q=Corolla')">Abrir página</button>
+                            </td>
+                            <td class="table-actions">
+                                <button class="btn btn-sm btn-view" onclick="mostrarDetalhes(event, {
+                                    modelo:'Corolla',
+                                    categoria:'Luxo',
+                                    qtd:60,
+                                    preco:'R$ 140.000,00',
+                                    total:'R$ 8.400.000,00',
+                                    caracteristicas:['Sedan','Motor 2.0','Pacote de segurança Toyota','Tela multimídia 9\"','Assistência de permanência de faixa']
+                                })">Detalhes</button>
+                            </td>
+                        </tr>
+
+                        <tr data-modelo="Onix" data-cat="Casual" data-val="95000" data-qtd="80">
+                            <td><strong>Onix</strong></td>
+                            <td><span class="badge badge-casual">Casual</span></td>
+                            <td>80</td>
+                            <td>R$ 95.000,00</td>
+                            <td class="valor">R$ 7.600.000,00</td>
+                            <td class="muted">Hatch • econômico • fácil manutenção • ótimo custo/benefício</td>
+                            <td>
+                                <button class="btn btn-sm btn-link" onclick="abrirLink('https://www.google.com/search?q=Onix')">Abrir página</button>
+                            </td>
+                            <td class="table-actions">
+                                <button class="btn btn-sm btn-view" onclick="mostrarDetalhes(event, {
+                                    modelo:'Onix',
+                                    categoria:'Casual',
+                                    qtd:80,
+                                    preco:'R$ 95.000,00',
+                                    total:'R$ 7.600.000,00',
+                                    caracteristicas:['Hatch 5 portas','Motor 1.0 Turbo','Central multimídia','Assistente de partida em rampa']
+                                })">Detalhes</button>
+                            </td>
+                        </tr>
+
+                        <tr data-modelo="Compass" data-cat="SUV" data-val="185000" data-qtd="30">
+                            <td><strong>Compass</strong></td>
+                            <td><span class="badge badge-suv">SUV</span></td>
+                            <td>30</td>
+                            <td>R$ 185.000,00</td>
+                            <td class="valor">R$ 5.550.000,00</td>
+                            <td class="muted">SUV • motor 2.0 • Segurança e conforto • Tração 4x4 opcional</td>
+                            <td>
+                                <button class="btn btn-sm btn-link" onclick="abrirLink('https://www.google.com/search?q=Compass')">Abrir página</button>
+                            </td>
+                            <td class="table-actions">
+                                <button class="btn btn-sm btn-view" onclick="mostrarDetalhes(event, {
+                                    modelo:'Compass',
+                                    categoria:'SUV',
+                                    qtd:30,
+                                    preco:'R$ 185.000,00',
+                                    total:'R$ 5.550.000,00',
+                                    caracteristicas:['SUV médio','Tração 4x2/4x4','Assistência de condução','Bancos em couro']
+                                })">Detalhes</button>
+                            </td>
+                        </tr>
+
+                        <tr data-modelo="HB20" data-cat="Casual" data-val="88000" data-qtd="70">
+                            <td><strong>HB20</strong></td>
+                            <td><span class="badge badge-casual">Casual</span></td>
+                            <td>70</td>
+                            <td>R$ 88.000,00</td>
+                            <td class="valor">R$ 6.160.000,00</td>
+                            <td class="muted">Hatch • econômico • compacto • ideal cidade</td>
+                            <td>
+                                <button class="btn btn-sm btn-link" onclick="abrirLink('https://www.google.com/search?q=HB20')">Abrir página</button>
+                            </td>
+                            <td class="table-actions">
+                                <button class="btn btn-sm btn-view" onclick="mostrarDetalhes(event, {
+                                    modelo:'HB20',
+                                    categoria:'Casual',
+                                    qtd:70,
+                                    preco:'R$ 88.000,00',
+                                    total:'R$ 6.160.000,00',
+                                    caracteristicas:['Hatch compacto','Motor 1.0/1.6','Consumo eficiente','Boa dirigibilidade urbana']
+                                })">Detalhes</button>
+                            </td>
+                        </tr>
+
+                        <!-- Linhas adicionais pedidas: mais carros e características -->
+                        <tr data-modelo="Polo" data-cat="Casual" data-val="98000" data-qtd="55">
+                            <td><strong>Polo</strong></td>
+                            <td><span class="badge badge-pop">Pop</span></td>
+                            <td>55</td>
+                            <td>R$ 98.000,00</td>
+                            <td class="valor">R$ 5.390.000,00</td>
+                            <td class="muted">Hatch • estabilidade • acabamento refinado • seguro acessível</td>
+                            <td>
+                                <button class="btn btn-sm btn-link" onclick="abrirLink('https://www.google.com/search?q=Polo')">Abrir página</button>
+                            </td>
+                            <td class="table-actions">
+                                <button class="btn btn-sm btn-view" onclick="mostrarDetalhes(event, {
+                                    modelo:'Polo',
+                                    categoria:'Casual',
+                                    qtd:55,
+                                    preco:'R$ 98.000,00',
+                                    total:'R$ 5.390.000,00',
+                                    caracteristicas:['Hatch compacto','Motor 1.0 TSI','Boa dinâmica','Ar-condicionado digital']
+                                })">Detalhes</button>
+                            </td>
+                        </tr>
+
+                        <tr data-modelo="Argo" data-cat="Casual" data-val="85000" data-qtd="50">
+                            <td><strong>Argo</strong></td>
+                            <td><span class="badge badge-pop">Pop</span></td>
+                            <td>50</td>
+                            <td>R$ 85.000,00</td>
+                            <td class="valor">R$ 4.250.000,00</td>
+                            <td class="muted">Hatch • design jovem • opções de configuração</td>
+                            <td>
+                                <button class="btn btn-sm btn-link" onclick="abrirLink('https://www.google.com/search?q=Argo')">Abrir página</button>
+                            </td>
+                            <td class="table-actions">
+                                <button class="btn btn-sm btn-view" onclick="mostrarDetalhes(event, {
+                                    modelo:'Argo',
+                                    categoria:'Casual',
+                                    qtd:50,
+                                    preco:'R$ 85.000,00',
+                                    total:'R$ 4.250.000,00',
+                                    caracteristicas:['Hatch 4 portas','Ar-condicionado','Multimídia','Baixo custo de manutenção']
+                                })">Detalhes</button>
+                            </td>
+                        </tr>
+
+                        <tr data-modelo="Tracker" data-cat="SUV" data-val="120000" data-qtd="40">
+                            <td><strong>Tracker</strong></td>
+                            <td><span class="badge badge-suv">SUV</span></td>
+                            <td>40</td>
+                            <td>R$ 120.000,00</td>
+                            <td class="valor">R$ 4.800.000,00</td>
+                            <td class="muted">SUV compacto • versátil • bom porta-malas</td>
+                            <td>
+                                <button class="btn btn-sm btn-link" onclick="abrirLink('https://www.google.com/search?q=Tracker')">Abrir página</button>
+                            </td>
+                            <td class="table-actions">
+                                <button class="btn btn-sm btn-view" onclick="mostrarDetalhes(event, {
+                                    modelo:'Tracker',
+                                    categoria:'SUV',
+                                    qtd:40,
+                                    preco:'R$ 120.000,00',
+                                    total:'R$ 4.800.000,00',
+                                    caracteristicas:['SUV compacto','Boa suspensão','Tecnologia conectada','Controle de estabilidade']
+                                })">Detalhes</button>
+                            </td>
+                        </tr>
+
+                        <tr data-modelo="Golf" data-cat="Luxo" data-val="160000" data-qtd="20">
+                            <td><strong>Golf</strong></td>
+                            <td><span class="badge badge-luxo">Luxo</span></td>
+                            <td>20</td>
+                            <td>R$ 160.000,00</td>
+                            <td class="valor">R$ 3.200.000,00</td>
+                            <td class="muted">Hatch premium • excelente estabilidade • acabamento superior</td>
+                            <td>
+                                <button class="btn btn-sm btn-link" onclick="abrirLink('https://www.google.com/search?q=Golf')">Abrir página</button>
+                            </td>
+                            <td class="table-actions">
+                                <button class="btn btn-sm btn-view" onclick="mostrarDetalhes(event, {
+                                    modelo:'Golf',
+                                    categoria:'Luxo',
+                                    qtd:20,
+                                    preco:'R$ 160.000,00',
+                                    total:'R$ 3.200.000,00',
+                                    caracteristicas:['Hatch premium','Motor 1.4/2.0','Acabamento em couro','Faróis full-led']
+                                })">Detalhes</button>
+                            </td>
+                        </tr>
+
+                        <tr data-modelo="Tucson" data-cat="SUV" data-val="210000" data-qtd="18">
+                            <td><strong>Tucson</strong></td>
+                            <td><span class="badge badge-suv">SUV</span></td>
+                            <td>18</td>
+                            <td>R$ 210.000,00</td>
+                            <td class="valor">R$ 3.780.000,00</td>
+                            <td class="muted">SUV médio • design arrojado • conforto de topo</td>
+                            <td>
+                                <button class="btn btn-sm btn-link" onclick="abrirLink('https://www.google.com/search?q=Tucson')">Abrir página</button>
+                            </td>
+                            <td class="table-actions">
+                                <button class="btn btn-sm btn-view" onclick="mostrarDetalhes(event, {
+                                    modelo:'Tucson',
+                                    categoria:'SUV',
+                                    qtd:18,
+                                    preco:'R$ 210.000,00',
+                                    total:'R$ 3.780.000,00',
+                                    caracteristicas:['SUV médio','Assistência 360','Interior premium','Pacote de segurança']
+                                })">Detalhes</button>
+                            </td>
+                        </tr>
+
+                        <tr data-modelo="Corolla Cross" data-cat="SUV" data-val="155000" data-qtd="25">
+                            <td><strong>Corolla Cross</strong></td>
+                            <td><span class="badge badge-suv">SUV</span></td>
+                            <td>25</td>
+                            <td>R$ 155.000,00</td>
+                            <td class="valor">R$ 3.875.000,00</td>
+                            <td class="muted">SUV compacto • robusto • confiabilidade Toyota</td>
+                            <td>
+                                <button class="btn btn-sm btn-link" onclick="abrirLink('https://www.google.com/search?q=Corolla+Cross')">Abrir página</button>
+                            </td>
+                            <td class="table-actions">
+                                <button class="btn btn-sm btn-view" onclick="mostrarDetalhes(event, {
+                                    modelo:'Corolla Cross',
+                                    categoria:'SUV',
+                                    qtd:25,
+                                    preco:'R$ 155.000,00',
+                                    total:'R$ 3.875.000,00',
+                                    caracteristicas:['SUV compacto','Motor híbrido opcional','Versatilidade','Segurança elevada']
+                                })">Detalhes</button>
+                            </td>
+                        </tr>
+
+                        <tr data-modelo="Sandero" data-cat="Casual" data-val="72000" data-qtd="85">
+                            <td><strong>Sandero</strong></td>
+                            <td><span class="badge badge-pop">Pop</span></td>
+                            <td>85</td>
+                            <td>R$ 72.000,00</td>
+                            <td class="valor">R$ 6.120.000,00</td>
+                            <td class="muted">Hatch simples • espaço interno • preço acessível</td>
+                            <td>
+                                <button class="btn btn-sm btn-link" onclick="abrirLink('https://www.google.com/search?q=Sandero')">Abrir página</button>
+                            </td>
+                            <td class="table-actions">
+                                <button class="btn btn-sm btn-view" onclick="mostrarDetalhes(event, {
+                                    modelo:'Sandero',
+                                    categoria:'Casual',
+                                    qtd:85,
+                                    preco:'R$ 72.000,00',
+                                    total:'R$ 6.120.000,00',
+                                    caracteristicas:['Hatch econômico','Espaço interno notável','Manutenção barata']
+                                })">Detalhes</button>
+                            </td>
+                        </tr>
+
+                        <tr data-modelo="Versa" data-cat="Casual" data-val="78000" data-qtd="60">
+                            <td><strong>Versa</strong></td>
+                            <td><span class="badge badge-pop">Pop</span></td>
+                            <td>60</td>
+                            <td>R$ 78.000,00</td>
+                            <td class="valor">R$ 4.680.000,00</td>
+                            <td class="muted">Sedan compacto • bom custo-benefício • espaçoso</td>
+                            <td>
+                                <button class="btn btn-sm btn-link" onclick="abrirLink('https://www.google.com/search?q=Versa')">Abrir página</button>
+                            </td>
+                            <td class="table-actions">
+                                <button class="btn btn-sm btn-view" onclick="mostrarDetalhes(event, {
+                                    modelo:'Versa',
+                                    categoria:'Casual',
+                                    qtd:60,
+                                    preco:'R$ 78.000,00',
+                                    total:'R$ 4.680.000,00',
+                                    caracteristicas:['Sedan compacto','Espaço interno bom','Consumo equilibrado']
+                                })">Detalhes</button>
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+        </main>
+
+        <footer style="margin-top:18px; text-align:center; color:var(--muted); font-size:13px;">
+            <div>Relatório gerado automaticamente • Sistema de Vendas</div>
+        </footer>
+    </div>
+
+    <!-- Modal de detalhes -->
+    <div class="modal" id="modalDetalhes">
+        <div class="panel">
+            <div class="modal-header">
+                <div>
+                    <h3 id="modalTitulo" style="margin:0">Detalhes do Modelo</h3>
+                    <div id="modalSub" style="color:var(--muted); font-size:13px; margin-top:6px;"></div>
+                </div>
+                <div>
+                    <button class="close-x" onclick="fecharModal()">✕</button>
+                </div>
+            </div>
+
+            <div id="modalBody" style="font-size:14px; color:#111827; line-height:1.45;">
+                <!-- Conteúdo dinâmico -->
+            </div>
+
+            <div style="text-align:right; margin-top:12px;">
+                <button class="btn btn-outline" onclick="fecharModal()">Fechar</button>
+                <button class="btn btn-primary" style="margin-left:8px" id="modalAcao">Abrir página</button>
+            </div>
+        </div>
+    </div>
+
+<!-- ===== JavaScript leve para interatividade ===== -->
+<script>
+    // Atualiza data gerado
+    document.getElementById('geradoEm').textContent = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+
+    // Função padrão para abrir link em nova aba
+    function abrirLink(url){
+        window.open(url, '_blank');
+    }
+
+    // Modal
+    function mostrarDetalhes(e, dados){
+        e && e.stopPropagation();
+        document.getElementById('modalTitulo').textContent = dados.modelo + ' — ' + dados.categoria;
+        document.getElementById('modalSub').textContent = `Quantidade: ${dados.qtd} • Preço unitário: ${dados.preco} • Valor total: ${dados.total}`;
+        // corpo com lista das características
+        var body = document.getElementById('modalBody');
+        body.innerHTML = '';
+        var p = document.createElement('p');
+        p.textContent = 'Características detalhadas:';
+        p.style.fontWeight = '700';
+        body.appendChild(p);
+        var ul = document.createElement('ul');
+        if(Array.isArray(dados.caracteristicas)){
+            dados.caracteristicas.forEach(function(c){
+                var li = document.createElement('li');
+                li.textContent = c;
+                ul.appendChild(li);
+            });
+        } else {
+            var li = document.createElement('li');
+            li.textContent = dados.caracteristicas || 'Nenhuma característica adicional.';
+            ul.appendChild(li);
+        }
+        body.appendChild(ul);
+
+        // botão abrir página (busca google)
+        var btn = document.getElementById('modalAcao');
+        btn.onclick = function(){ abrirLink('https://www.google.com/search?q=' + encodeURIComponent(dados.modelo)); };
+
+        document.getElementById('modalDetalhes').style.display = 'flex';
+    }
+
+    function fecharModal(){
+        document.getElementById('modalDetalhes').style.display = 'none';
+    }
+
+    // Filtro simples
+    function filtrarTabela(){
+        var q = document.getElementById('filtro').value.trim().toLowerCase();
+        var linhas = document.querySelectorAll('#corpoTabela tr');
+        linhas.forEach(function(tr){
+            var text = tr.textContent.toLowerCase();
+            tr.style.display = text.indexOf(q) !== -1 ? '' : 'none';
+        });
+    }
+
+    function resetFiltro(){
+        document.getElementById('filtro').value = '';
+        filtrarTabela();
+    }
+
+    // Ordenação simples por número de colunas
+    function ordenarPor(campo){
+        // apenas exemplo: ordena por quantidade (qtd)
+        var tbody = document.getElementById('corpoTabela');
+        var linhas = Array.from(tbody.querySelectorAll('tr'));
+        linhas.sort(function(a,b){
+            var qa = parseInt(a.getAttribute('data-qtd')||'0',10);
+            var qb = parseInt(b.getAttribute('data-qtd')||'0',10);
+            return qb - qa; // decrescente
+        });
+        linhas.forEach(function(r){ tbody.appendChild(r); });
+    }
+
+    function ordenarPorValor(){
+        var tbody = document.getElementById('corpoTabela');
+        var linhas = Array.from(tbody.querySelectorAll('tr'));
+        linhas.sort(function(a,b){
+            var va = parseFloat(a.getAttribute('data-val')||'0');
+            var vb = parseFloat(b.getAttribute('data-val')||'0');
+            return vb - va;
+        });
+        linhas.forEach(function(r){ tbody.appendChild(r); });
+    }
+
+    // Baixar HTML (gera um blob com o markup atual)
+    function downloadHTML(){
+        var html = '<!doctype html>' + document.documentElement.outerHTML;
+        var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'relatorio_vendas_carros.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);  
+    }
+</script>
+</body>
+</html>
